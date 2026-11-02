@@ -14,6 +14,16 @@ import { useUnsavedChanges } from '@/providers/unsaved-changes'
 import { CreateKlantForm } from '@/pages/klant'
 import OnderhoudPhotoUpload from '@/pages/onderhoud/photo-upload'
 
+function requestHint(selectedCount: number, photoCount: number): string {
+  if (selectedCount === 0) return 'Kies minimaal één onderhoudtype.'
+  const missing = selectedCount - photoCount
+  if (missing > 0) {
+    const noun = missing === 1 ? 'foto' : "foto's"
+    return `Upload nog ${missing} ${noun}, één per gekozen onderhoudtype.`
+  }
+  return 'Daarna vult u uw gegevens in. Wij nemen contact met u op over het gekozen onderhoud.'
+}
+
 function descriptionLines(description: string | null): string[] {
   if (!description?.trim()) return []
   return description
@@ -42,11 +52,12 @@ export default function OnderhoudPage() {
     queryFn: () => listOnderhoudTypes(),
   })
 
-  const maxPhotos = Math.min(selectedIds.length, 3)
+  const maxPhotos = selectedIds.length
   const selectedLabels = types
     .filter((type) => selectedIds.includes(type.id))
     .map((type) => type.name)
-  const canRequest = selectedIds.length > 0
+  const photosMissing = maxPhotos > 0 && photos.length < maxPhotos
+  const canRequest = selectedIds.length > 0 && !photosMissing
 
   useEffect(() => {
     const dirty =
@@ -207,16 +218,9 @@ export default function OnderhoudPage() {
                     />
                   )}
                 />
-                {canRequest ? (
-                  <p className="mt-3 text-sm text-ink/60">
-                    Daarna vult u uw gegevens in. Wij nemen contact met u op
-                    over het gekozen onderhoud.
-                  </p>
-                ) : (
-                  <p className="mt-3 text-sm text-ink/60">
-                    Kies minimaal één onderhoudtype.
-                  </p>
-                )}
+                <p className="mt-3 text-sm text-ink/60">
+                  {requestHint(selectedIds.length, photos.length)}
+                </p>
               </div>
             </div>
           </article>

@@ -412,7 +412,7 @@ export default function OnderhoudOfferteForm({
     return () => onDirtyChange?.(false)
   }, [klant, taskNote, typeIds, keepPhotoIds, newPhotos, initial, onDirtyChange])
 
-  const maxPhotos = Math.min(Math.max(typeIds.length, 0), 3)
+  const maxPhotos = Math.max(typeIds.length, 0)
   const photoCount = keepPhotoIds.length + newPhotos.length
   const room = Math.max(maxPhotos - photoCount, 0)
   const keptPhotos = (initial?.images ?? []).filter((photo) =>

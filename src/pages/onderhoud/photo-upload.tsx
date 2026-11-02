@@ -10,14 +10,19 @@ type OnderhoudPhotoUploadProps = {
   onPhotosChange: (photos: File[]) => void
 }
 
-function photoLimitLabel(maxPhotos: number): string {
+function photoLimitLabel(maxPhotos: number, photoCount: number): string {
   if (maxPhotos <= 0) {
-    return 'Kies eerst een onderhoudtype. Per gekozen type kunt u één foto toevoegen, tot maximaal drie.'
+    return 'Kies eerst een onderhoudtype. Per gekozen type is één foto verplicht.'
+  }
+  if (photoCount >= maxPhotos) {
+    return maxPhotos === 1
+      ? 'De verplichte foto is toegevoegd.'
+      : `De ${maxPhotos} verplichte foto's zijn toegevoegd.`
   }
   if (maxPhotos === 1) {
-    return "Foto's zijn niet verplicht. U kunt 1 foto toevoegen."
+    return 'Upload 1 foto. Dit is verplicht voor het gekozen onderhoudtype.'
   }
-  return `Foto's zijn niet verplicht. U kunt maximaal ${maxPhotos} foto's toevoegen.`
+  return `Upload ${maxPhotos} foto's, één per gekozen onderhoudtype.`
 }
 
 function isAllowedImage(file: File): boolean {
@@ -79,6 +84,7 @@ export default function OnderhoudPhotoUpload({
   photosRef.current = photos
   const room = Math.max(maxPhotos - photos.length, 0)
   const canAdd = room > 0
+  const photosMissing = maxPhotos > 0 && photos.length < maxPhotos
 
   useEffect(() => {
     if (photos.length <= maxPhotos) return
@@ -168,13 +174,18 @@ export default function OnderhoudPhotoUpload({
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-display text-2xl text-ink">Foto's</h2>
         {maxPhotos > 0 ? (
-          <p className="pt-1 text-sm font-medium text-ink/60">
-            {photos.length} / {maxPhotos}
+          <p
+            className={cn(
+              'pt-1 text-sm font-medium',
+              photosMissing ? 'text-destructive' : 'text-ink/60',
+            )}
+          >
+            {photos.length} / {maxPhotos} verplicht
           </p>
         ) : null}
       </div>
       <p className="mt-2 text-sm leading-relaxed text-ink/70 sm:text-base">
-        {photoLimitLabel(maxPhotos)}
+        {photoLimitLabel(maxPhotos, photos.length)}
       </p>
 
       <div
