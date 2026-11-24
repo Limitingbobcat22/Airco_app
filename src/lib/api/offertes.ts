@@ -22,7 +22,6 @@ export type OfferteAirco = {
   netSizeOutside: string
   refrigerant: string
   roomM2: string
-  heatingCoverage: number
   priceEur: number
   accent: string
 }

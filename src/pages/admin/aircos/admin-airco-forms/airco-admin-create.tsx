@@ -435,31 +435,9 @@ export default function AircoAdminCreate({
               />
             </SpecField>
             <SpecField
-              label="Dekking verwarming"
-              htmlFor="airco-coverage"
-              striped
-              error={fieldErrors.heatingCoverage}
-            >
-              <input
-                id="airco-coverage"
-                type="number"
-                min={0}
-                max={1}
-                step={0.01}
-                value={values.heatingCoverage}
-                onChange={(e) =>
-                  update('heatingCoverage', parseNumberInput(e.target.value))
-                }
-                className={withFieldError(
-                  specClass,
-                  fieldErrors.heatingCoverage,
-                )}
-                placeholder="0.55"
-              />
-            </SpecField>
-            <SpecField
               label="Accentkleur"
               htmlFor="airco-accent"
+              striped
               error={fieldErrors.accent}
             >
               <div className="flex items-center justify-end gap-2">

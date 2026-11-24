@@ -31,7 +31,6 @@ export type AircoFormValues = {
   netSizeOutside: string
   refrigerant: string
   roomM2: string
-  heatingCoverage: number | ''
   priceEur: number | ''
   quantity: number | ''
   accent: string
@@ -57,7 +56,6 @@ export const EMPTY_AIRCO_FORM: AircoFormValues = {
   netSizeOutside: '',
   refrigerant: '',
   roomM2: '',
-  heatingCoverage: '',
   priceEur: '',
   quantity: 0,
   accent: '#005A9C',
@@ -90,7 +88,6 @@ export function aircoToFormValues(airco: Airco): AircoFormValues {
     netSizeOutside: airco.netSizeOutside,
     refrigerant: airco.refrigerant,
     roomM2: airco.roomM2,
-    heatingCoverage: airco.heatingCoverage,
     priceEur: airco.priceEur,
     quantity: airco.quantity ?? 0,
     accent: airco.accent,
@@ -128,9 +125,6 @@ export function toCreatePayload(values: AircoFormValues): CreateAircoInput {
       ? { netSizeOutside: values.netSizeOutside.trim() }
       : {}),
     ...(values.refrigerant.trim() ? { refrigerant: values.refrigerant.trim() } : {}),
-    ...(values.heatingCoverage !== ''
-      ? { heatingCoverage: Number(values.heatingCoverage) }
-      : {}),
     ...(values.accent.trim() ? { accent: values.accent.trim() } : {}),
   }
 }
@@ -161,9 +155,6 @@ export function toUpdatePayload(values: AircoFormValues): CreateAircoInput {
     netSizeOutside: values.netSizeOutside.trim(),
     refrigerant: values.refrigerant.trim() || 'R32',
     roomM2: values.roomM2.trim(),
-    ...(values.heatingCoverage !== ''
-      ? { heatingCoverage: Number(values.heatingCoverage) }
-      : {}),
     priceEur: Number(values.priceEur),
     quantity: Math.round(Number(values.quantity)),
     accent: values.accent.trim() || '#005A9C',

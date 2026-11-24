@@ -67,11 +67,6 @@ export const aircoFormSchema = z.object({
   netSizeOutside: optionalText(80),
   refrigerant: optionalText(16),
   roomM2: requiredText('Geschikte ruimte', 40),
-  heatingCoverage: z
-    .union([z.number(), z.literal('')])
-    .refine((value) => value === '' || (Number.isFinite(value) && value >= 0), {
-      error: 'Dekking verwarming moet 0 of hoger zijn.',
-    }),
   priceEur: requiredNumber('Prijs'),
   quantity: requiredInt('Voorraad'),
   accent: z.string().refine(

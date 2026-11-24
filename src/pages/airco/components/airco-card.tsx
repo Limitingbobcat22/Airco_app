@@ -191,12 +191,6 @@ function AircoPhotoPreview({
     { label: 'Koudemiddel', value: airco.refrigerant },
     { label: 'Geschikte ruimte', value: airco.roomM2 },
     { label: 'Montage', value: 'Inclusief standaard montage' },
-    {
-      label: 'Dekking verwarming',
-      value: hasValue(airco.heatingCoverage)
-        ? dec.format(airco.heatingCoverage)
-        : '',
-    },
   ].filter((spec) => hasValue(spec.value))
 
   const trustPoints = (airco.trustPoints ?? []).map((point) => point.trim()).filter(Boolean)

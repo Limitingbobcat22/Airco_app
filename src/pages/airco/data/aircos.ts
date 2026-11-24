@@ -27,7 +27,6 @@ export type Airco = {
   netSizeOutside: string
   refrigerant: string
   roomM2: string
-  heatingCoverage: number
   priceEur: number
   quantity: number
   accent: string
