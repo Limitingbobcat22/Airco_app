@@ -58,16 +58,17 @@ export default function AircoHome() {
         aria-hidden
         className="pointer-events-none absolute -right-24 top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(116,184,248,0.45),transparent_70%)]"
       />
-      <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-        <div>
-          <p className="text-sm font-medium tracking-[0.22em]  text-ink uppercase">
-            Duurzame Airconditioning op Maat
-          </p>
-          <h1 className="mt-4 font-display text-4xl leading-[1.05] text-[#2596be] sm:text-6xl">
-            Fris in de zomer,
-            <span className="block text-ink">Voordelig in de winter.</span>
-          </h1>
-          <p className="mt-5 text-base text-ink/70 sm:text-lg">
+      <div className="relative @container">
+        <p className="text-sm font-medium tracking-[0.22em] text-ink uppercase">
+          Duurzame Airconditioning op Maat
+        </p>
+        <h1 className="mt-4 font-display text-[clamp(1.15rem,7.2cqw,3.75rem)] leading-[1.05] text-[#2596be]">
+          <span className="block whitespace-nowrap">Wij houden het hoofd koel</span>
+          <span className="block whitespace-nowrap text-ink">en de voeten warm!</span>
+        </h1>
+        <div className="mt-5 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+          <p className="text-base text-ink/70 sm:text-lg">
             Bereken het vermogen voor uw ruimte, of bekijk meteen alle Haier-
             en Mitsubishi-modellen. Kies de perfecte airco op basis van uw persoonlijke berekening.
           </p>
@@ -132,8 +133,8 @@ export default function AircoHome() {
               </li>
             ))}
           </ul>
-        </div>
-        <figure className="relative mx-auto w-full max-w-md sm:max-w-lg lg:max-w-xl">
+          </div>
+          <figure className="relative mx-auto w-full max-w-md sm:max-w-lg lg:max-w-xl">
           <img
             src="/images/bedrijf.png"
             alt="Onze installateurs bij een airco-installatie"
@@ -141,7 +142,8 @@ export default function AircoHome() {
             height={566}
             className="h-auto w-full rounded-full object-cover shadow-[0_24px_60px_rgba(15,118,110,0.28),0_8px_20px_rgba(15,23,42,0.12)]"
           />
-        </figure>
+          </figure>
+        </div>
       </div>
     </section>
   )

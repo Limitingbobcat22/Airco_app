@@ -3,7 +3,7 @@ export const COMPANY = {
   name: 'Airco & Warmte',
   tagline: 'Klimaattechniek en duurzame warmte',
   description:
-    'Aircos en ketels, vakkundig geplaatst door onze eigen monteurs. Fris in de zomer, voordelig in de winter.',
+    'Aircos en ketels, vakkundig geplaatst door onze eigen monteurs. Wij houden het hoofd koel en de voeten warm!',
   email: 'info@aircoenwarmte.nl',
   phoneDisplay: '+31644454681',
   phoneHref: 'tel:+31644454681',
