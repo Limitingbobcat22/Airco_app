@@ -1,0 +1,6 @@
+# Airco & Warmte
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /ketel
