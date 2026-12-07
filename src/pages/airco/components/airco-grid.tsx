@@ -3,6 +3,7 @@ import type { Airco } from '../data/aircos'
 import { maxCoolingKw } from '../lib/power'
 import { dec } from '../lib/savings'
 import AircoCard from './airco-card'
+import SectionTitle from './section-title'
 
 type AircoGridProps = {
   aircos: Airco[]
@@ -50,9 +51,12 @@ export default function AircoGrid({
         <p className="text-sm font-medium tracking-[0.2em] text-orange-500 uppercase sm:text-base">
           Stap 2
         </p>
-        <h2 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
+        <SectionTitle
+          section="modellen"
+          className="mt-2 font-display text-3xl text-ink sm:text-4xl"
+        >
           Kies een airco
-        </h2>
+        </SectionTitle>
         <p className="mt-3 text-ink/70">{intro}</p>
       </div>
       {visible.length === 0 ? (

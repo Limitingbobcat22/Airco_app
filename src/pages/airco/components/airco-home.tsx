@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, ChevronRight, Gauge } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import AircoIcon from '@/components/icons/airco-icon'
 import KetelIcon from '@/components/icons/ketel-icon'
 import { useAuth } from '@/hooks/use-auth'
@@ -13,6 +13,7 @@ import {
 } from '@/lib/topics'
 import { cn } from '@/lib/utils'
 import { useUnsavedChanges } from '@/providers/unsaved-changes'
+import SectionTitle from './section-title'
 
 const HOME_HIGHLIGHTS = [
   'Persoonlijk advies',
@@ -63,10 +64,13 @@ export default function AircoHome() {
           <p className="text-sm font-medium tracking-[0.22em] text-ink uppercase">
             Duurzame Airconditioning op Maat
           </p>
-          <h1 className="mt-4 font-display text-[clamp(1.35rem,7.6cqw,3.75rem)] leading-[1.05] text-[#2596be]">
+          <SectionTitle
+            section="home"
+            className="mt-4 font-display text-[clamp(1.35rem,7.6cqw,3.75rem)] leading-[1.05] text-[#2596be]"
+          >
             <span className="block whitespace-nowrap">Wij houden het hoofd koel</span>
             <span className="block whitespace-nowrap text-ink">en de voeten warm!</span>
-          </h1>
+          </SectionTitle>
           <p className="mt-5 text-base text-ink/70 sm:text-lg">
             Bereken het vermogen voor uw ruimte, of bekijk meteen alle Haier-
             en Mitsubishi-modellen. Kies de perfecte airco op basis van uw persoonlijke berekening.
@@ -77,18 +81,24 @@ export default function AircoHome() {
               isAdmin ? 'grid-cols-3' : 'grid-cols-2',
             )}
           >
-            <button
-              type="button"
-              onClick={() => goToSection('vermogen')}
+            <Link
+              to={topicSectionPath(AIRCO_TOPIC, 'vermogen')}
+              onClick={(event) => {
+                event.preventDefault()
+                goToSection('vermogen')
+              }}
               className="inline-flex w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-2 py-3 text-xs leading-snug font-semibold text-white transition hover:bg-orange-500/90 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ebf3ff] focus-visible:outline-none sm:gap-2 sm:px-3 sm:py-3.5 sm:text-sm"
             >
               <Gauge className="size-4 shrink-0 sm:size-5" aria-hidden />
               <span className="min-w-0 flex-1 text-center">Bereken vermogen</span>
               <ArrowRight className="hidden size-4 shrink-0 sm:block" aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={() => goToSection('modellen')}
+            </Link>
+            <Link
+              to={topicSectionPath(AIRCO_TOPIC, 'modellen')}
+              onClick={(event) => {
+                event.preventDefault()
+                goToSection('modellen')
+              }}
               aria-current={aircosActive ? 'page' : undefined}
               className={topicButtonClass(aircosActive)}
             >
@@ -99,7 +109,7 @@ export default function AircoHome() {
                 strokeWidth={2.5}
                 aria-hidden
               />
-            </button>
+            </Link>
             {isAdmin ? (
               <button
                 type="button"

@@ -5,6 +5,7 @@ import SiteFooter from '@/components/shared/site-footer'
 import { useGoToSection } from '@/hooks/use-go-to-section'
 import { listAircos } from '@/lib/api/aircos'
 import AircoGrid from './components/airco-grid'
+import SectionTitle from './components/section-title'
 import ConsumptionForm from './components/consumption-form'
 import AircoHome from './components/airco-home'
 import PowerForm from './components/power-form'
@@ -149,18 +150,38 @@ export default function AircoPage() {
         {aircosLoading ? (
           <section
             id="modellen"
-            className="hero-bg page-block relative mx-2 mt-4 scroll-mt-4 overflow-hidden rounded-3xl px-4 py-10 text-center text-sm text-slate-600 sm:mx-4 sm:mt-6 sm:px-6"
+            className="hero-bg page-block relative mx-2 mt-4 scroll-mt-4 overflow-hidden rounded-3xl px-4 py-8 sm:mx-4 sm:mt-6 sm:px-6 sm:py-12"
           >
-            Modellen laden…
+            <p className="text-sm font-medium tracking-[0.2em] text-orange-500 uppercase sm:text-base">
+              Stap 2
+            </p>
+            <SectionTitle
+              section="modellen"
+              className="mt-2 font-display text-3xl text-ink sm:text-4xl"
+            >
+              Kies een airco
+            </SectionTitle>
+            <p className="mt-3 text-center text-sm text-slate-600">Modellen laden…</p>
           </section>
         ) : aircosError ? (
           <section
             id="modellen"
-            className="hero-bg page-block relative mx-2 mt-4 scroll-mt-4 overflow-hidden rounded-3xl px-4 py-10 text-center text-sm text-red-700 sm:mx-4 sm:mt-6 sm:px-6"
+            className="hero-bg page-block relative mx-2 mt-4 scroll-mt-4 overflow-hidden rounded-3xl px-4 py-8 sm:mx-4 sm:mt-6 sm:px-6 sm:py-12"
           >
-            {aircosFetchError instanceof Error
-              ? aircosFetchError.message
-              : 'Kon aircos niet ophalen.'}
+            <p className="text-sm font-medium tracking-[0.2em] text-orange-500 uppercase sm:text-base">
+              Stap 2
+            </p>
+            <SectionTitle
+              section="modellen"
+              className="mt-2 font-display text-3xl text-ink sm:text-4xl"
+            >
+              Kies een airco
+            </SectionTitle>
+            <p className="mt-3 text-center text-sm text-red-700">
+              {aircosFetchError instanceof Error
+                ? aircosFetchError.message
+                : 'Kon aircos niet ophalen.'}
+            </p>
           </section>
         ) : (
           <AircoGrid

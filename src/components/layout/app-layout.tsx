@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { ActiveSectionProvider } from '@/hooks/use-active-section'
+import { usePageMeta } from '@/hooks/use-page-meta'
 import { scrollToPageSection } from '@/lib/page-scroll'
 import { consumeSuppressSectionScroll } from '@/lib/section-nav-sync'
 import {
@@ -21,6 +22,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const prevPathRef = useRef(pathname)
   const topic = getTopicFromPath(pathname)
   const section = getSectionFromPath(pathname)
+
+  usePageMeta(pathname)
 
   useEffect(() => {
     const prevPath = prevPathRef.current

@@ -8,6 +8,7 @@ import {
 import { cn } from '@/lib/utils'
 import { type PowerResult } from '../lib/power'
 import { dec } from '../lib/savings'
+import SectionTitle from './section-title'
 
 type PowerFormProps = {
   areaM2: number | null
@@ -80,9 +81,12 @@ export default function PowerForm({
         <p className="text-sm font-medium tracking-[0.2em] text-orange-500 uppercase sm:text-base">
           Stap 1
         </p>
-        <h2 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
+        <SectionTitle
+          section="vermogen"
+          className="mt-2 font-display text-3xl text-ink sm:text-4xl"
+        >
           Bereken het vermogen
-        </h2>
+        </SectionTitle>
         <p className="mt-3 text-ink/70">
           Bereken het benodigde vermogen op basis van uw ruimte en welk deel
           van de woning de airco verwarmt.
