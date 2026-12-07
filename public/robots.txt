@@ -4,3 +4,5 @@ Allow: /
 
 Disallow: /admin/
 Disallow: /ketel
+
+Sitemap: https://aircoenwarmte.nl/sitemap.xml
