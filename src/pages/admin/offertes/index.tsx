@@ -31,6 +31,7 @@ import {
   createOfferte,
   deleteOfferte,
   listOffertes,
+  restoreOfferte,
   offerteAircoLabel,
   offerteKlantNaam,
   updateOfferte,
@@ -126,6 +127,7 @@ export default function AdminOffertesPage() {
   const { setDirty } = useUnsavedChanges()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
+  const [onlyActive, setOnlyActive] = useState(true)
   const debouncedSearch = useDebouncedValue(search)
   const {
     data: remoteRows,
@@ -135,10 +137,16 @@ export default function AdminOffertesPage() {
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: debouncedSearch ? ['offertes', debouncedSearch] : ['offertes'],
+    queryKey: onlyActive
+      ? debouncedSearch
+        ? ['offertes', debouncedSearch]
+        : ['offertes']
+      : ['offertes', 'met-verwijderd', debouncedSearch],
     queryFn: () => {
       if (!token) throw new Error('Je bent niet ingelogd als admin.')
-      return listOffertes(token, debouncedSearch)
+      return listOffertes(token, debouncedSearch, {
+        includeDeleted: !onlyActive,
+      })
     },
     enabled: Boolean(token),
     placeholderData: keepPreviousData,
@@ -165,6 +173,7 @@ export default function AdminOffertesPage() {
   const [editing, setEditing] = useState<Offerte | null>(null)
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Offerte | null>(null)
+  const [restoredId, setRestoredId] = useState<string | null>(null)
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
     () => loadColumnVisibility([...ALL_TOGGLEABLE_COLUMN_IDS, 'actions']),
   )
@@ -176,6 +185,7 @@ export default function AdminOffertesPage() {
     setEditorOpen(false)
     setEditing(null)
     setSelectedRowId(null)
+    setRestoredId(null)
   }
 
   const handleEditorDirtyChange = useCallback((dirty: boolean) => {
@@ -211,6 +221,22 @@ export default function AdminOffertesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['offertes'] })
       closeEditor()
+    },
+  })
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: string) => {
+      if (!token) throw new Error('Je bent niet ingelogd als admin.')
+      return restoreOfferte(token, id)
+    },
+    onSuccess: (offerte) => {
+      setRestoredId(offerte.id)
+      setRows((current) =>
+        current.map((row) =>
+          row.id === offerte.id ? { ...row, deleted: false } : row,
+        ),
+      )
+      void queryClient.invalidateQueries({ queryKey: ['offertes'] })
     },
   })
 
@@ -262,6 +288,8 @@ export default function AdminOffertesPage() {
     createMutation.reset()
     updateMutation.reset()
     deleteMutation.reset()
+    restoreMutation.reset()
+    setRestoredId(null)
     setDiscardOpen(false)
     setEditorDirty(false)
     setSelectedRowId(null)
@@ -273,6 +301,8 @@ export default function AdminOffertesPage() {
     createMutation.reset()
     updateMutation.reset()
     deleteMutation.reset()
+    restoreMutation.reset()
+    setRestoredId(null)
     setDiscardOpen(false)
     setEditorDirty(false)
     setSelectedRowId(offerte.id)
@@ -308,9 +338,11 @@ export default function AdminOffertesPage() {
       {
         accessorKey: 'read',
         header: 'Status',
-        cell: ({ getValue }) => {
-          const read = getValue<boolean>()
-          return read ? (
+        cell: ({ row }) => {
+          if (row.original.deleted) {
+            return <Badge variant="secondary">Verwijderd</Badge>
+          }
+          return row.original.read ? (
             <Badge variant="secondary">Gelezen</Badge>
           ) : (
             <Badge>Nieuw</Badge>
@@ -431,15 +463,17 @@ export default function AdminOffertesPage() {
             >
               <Pencil className="size-4" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => openDelete(row.original)}
-              aria-label="Verwijderen"
-            >
-              <Trash2 className="size-4 text-destructive" />
-            </Button>
+            {row.original.deleted ? null : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => openDelete(row.original)}
+                aria-label="Verwijderen"
+              >
+                <Trash2 className="size-4 text-destructive" />
+              </Button>
+            )}
           </div>
         ),
       },
@@ -517,7 +551,7 @@ export default function AdminOffertesPage() {
 
   const unreadCount = debouncedSearch
     ? 0
-    : rows.filter((row) => !row.read).length
+    : rows.filter((row) => !row.read && !row.deleted).length
   const saveError = editing ? updateMutation.error : createMutation.error
   const formError = saveError instanceof Error ? saveError.message : null
   const label = (offerte: Offerte | null) =>
@@ -547,6 +581,7 @@ export default function AdminOffertesPage() {
                       'offertes',
                       debouncedSearch,
                       visibleColumns,
+                      onlyActive ? undefined : { includeDeleted: 'true' },
                     ),
                   )
                 }
@@ -565,11 +600,24 @@ export default function AdminOffertesPage() {
             <AdminExportError message={excel.exportError} />
           </div>
         </div>
-        <AdminTableSearch
-          value={search}
-          onChange={setSearch}
-          placeholder="Zoek op klant, e-mail, plaats of airco"
-        />
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <AdminTableSearch
+              value={search}
+              onChange={setSearch}
+              placeholder="Zoek op klant, e-mail, plaats of airco"
+            />
+          </div>
+          <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(event) => setOnlyActive(event.target.checked)}
+              className="size-4 accent-teal"
+            />
+            Alleen niet-verwijderde
+          </label>
+        </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           <span className="shrink-0 text-sm font-medium">Kolommen:</span>
           <MultiSelect
@@ -613,9 +661,10 @@ export default function AdminOffertesPage() {
             titleColumnIds={['name']}
             selectedRowId={selectedRowId}
             onRowClick={(row) => openEdit(row.original)}
-            getRowClassName={(row) =>
-              row.original.read ? undefined : 'bg-teal/5 font-medium'
-            }
+            getRowClassName={(row) => {
+              if (row.original.deleted) return 'text-ink/50'
+              return row.original.read ? undefined : 'bg-teal/5 font-medium'
+            }}
           />
         )}
       </div>
@@ -636,6 +685,17 @@ export default function AdminOffertesPage() {
             editing ? updateMutation.isPending : createMutation.isPending
           }
           error={formError}
+          deleted={Boolean(editing?.deleted) && restoredId !== editing?.id}
+          restoring={restoreMutation.isPending}
+          restoreError={
+            restoreMutation.error instanceof Error
+              ? restoreMutation.error.message
+              : null
+          }
+          onRestore={() => {
+            if (!editing) return
+            restoreMutation.mutate(editing.id)
+          }}
           onSubmit={(payload) => {
             if (editing) {
               updateMutation.mutate({ id: editing.id, payload })
@@ -700,7 +760,8 @@ export default function AdminOffertesPage() {
             <p className="mt-2 text-sm text-ink/70">
               Weet je zeker dat je de offerte van{' '}
               <span className="font-semibold text-ink">{label(deleting)}</span>{' '}
-              wilt verwijderen? Dit kan niet ongedaan worden gemaakt.
+              wilt verwijderen? De offerte blijft bewaard en verdwijnt uit dit
+              overzicht zolang &apos;Alleen niet-verwijderde&apos; aan staat.
             </p>
           </div>
           {deleteMutation.error instanceof Error ? (

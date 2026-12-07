@@ -78,11 +78,15 @@ export default function UnreadAanvragenAlert() {
       if (cancelled) return
       const next: UnreadNotice[] = []
       if (aircoResult.status === 'fulfilled') {
-        const count = aircoResult.value.filter((row) => !row.read).length
+        const count = aircoResult.value.filter(
+          (row) => !row.read && !row.deleted,
+        ).length
         if (count > 0) next.push(aircoNotice(count))
       }
       if (onderhoudResult.status === 'fulfilled') {
-        const count = onderhoudResult.value.filter((row) => !row.read).length
+        const count = onderhoudResult.value.filter(
+          (row) => !row.read && !row.deleted,
+        ).length
         if (count > 0) next.push(onderhoudNotice(count))
       }
       if (next.length === 0) return

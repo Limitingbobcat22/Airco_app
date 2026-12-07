@@ -73,11 +73,17 @@ export async function downloadAdminExport(
   subject: string,
   search?: string,
   columns?: string[],
+  extra?: Record<string, string>,
 ): Promise<void> {
   const params = new URLSearchParams()
   const term = search?.trim()
   if (term) params.set('search', term)
   if (columns?.length) params.set('columns', columns.join(','))
+  if (extra) {
+    for (const [key, value] of Object.entries(extra)) {
+      if (value) params.set(key, value)
+    }
+  }
   const query = params.toString()
   const response = await fetch(
     `${API_URL}${path}${query ? `?${query}` : ''}`,

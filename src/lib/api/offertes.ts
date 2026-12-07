@@ -1,4 +1,4 @@
-import { API_URL, readApiError, withSearch } from './base'
+import { API_URL, readApiError } from './base'
 import type { Klant } from './klanten'
 
 export type OfferteAirco = {
@@ -39,6 +39,7 @@ export type Offerte = {
   elecPriceEur: number | null
   netEuroSavedYearly: number | null
   read: boolean
+  deleted: boolean
   klant: Klant | null
   airco: OfferteAirco | null
   createdAt: string
@@ -73,10 +74,19 @@ export function offerteAircoLabel(offerte: Offerte): string {
 export async function listOffertes(
   token: string,
   search?: string,
+  options?: { includeDeleted?: boolean },
 ): Promise<Offerte[]> {
-  const response = await fetch(withSearch(`${API_URL}/offertes`, search), {
-    headers: { Authorization: `Bearer ${token}` },
-  })
+  const params = new URLSearchParams()
+  const term = search?.trim()
+  if (term) params.set('search', term)
+  if (options?.includeDeleted) params.set('includeDeleted', 'true')
+  const query = params.toString()
+  const response = await fetch(
+    `${API_URL}/offertes${query ? `?${query}` : ''}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  )
 
   if (!response.ok) {
     throw new Error(await readApiError(response, 'Offertes ophalen mislukt'))
@@ -144,6 +154,22 @@ export async function updateOfferteRead(
     throw new Error(
       await readApiError(response, 'Gelezen-status bijwerken mislukt'),
     )
+  }
+
+  return response.json() as Promise<Offerte>
+}
+
+export async function restoreOfferte(
+  token: string,
+  id: string,
+): Promise<Offerte> {
+  const response = await fetch(`${API_URL}/offertes/${id}/restore`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Offerte herstellen mislukt'))
   }
 
   return response.json() as Promise<Offerte>

@@ -1,4 +1,4 @@
-import { API_URL, readApiError, withSearch } from './base'
+import { API_URL, readApiError } from './base'
 
 export type OnderhoudOfferteTypeRef = {
   id: string
@@ -32,6 +32,7 @@ export type OnderhoudOfferte = {
   consentTerms: boolean
   types: OnderhoudOfferteTypeRef[]
   images: OnderhoudOffertePhoto[]
+  deleted: boolean
   createdAt: string
   updatedAt: string
 }
@@ -48,6 +49,7 @@ export type OnderhoudOfferteOverview = {
   typeNames: string | null
   imageCount: number
   read: boolean
+  deleted: boolean
   createdAt: string
   updatedAt: string
 }
@@ -120,9 +122,15 @@ export async function createOnderhoudOfferteAdmin(
 export async function listOnderhoudOffertes(
   token: string,
   search?: string,
+  options?: { includeDeleted?: boolean },
 ): Promise<OnderhoudOfferteOverview[]> {
+  const params = new URLSearchParams()
+  const term = search?.trim()
+  if (term) params.set('search', term)
+  if (options?.includeDeleted) params.set('includeDeleted', 'true')
+  const query = params.toString()
   const response = await fetch(
-    withSearch(`${API_URL}/onderhoud-offertes`, search),
+    `${API_URL}/onderhoud-offertes${query ? `?${query}` : ''}`,
     {
       headers: { Authorization: `Bearer ${token}` },
     },
@@ -198,6 +206,24 @@ export async function updateOnderhoudOfferteRead(
   }
 
   return response.json() as Promise<OnderhoudOfferteOverview>
+}
+
+export async function restoreOnderhoudOfferte(
+  token: string,
+  id: string,
+): Promise<OnderhoudOfferte> {
+  const response = await fetch(`${API_URL}/onderhoud-offertes/${id}/restore`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await readApiError(response, 'Onderhoudofferte herstellen mislukt'),
+    )
+  }
+
+  return response.json() as Promise<OnderhoudOfferte>
 }
 
 export async function deleteOnderhoudOfferte(

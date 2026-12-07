@@ -30,8 +30,10 @@ import {
   deleteOnderhoudOfferte,
   getOnderhoudOfferte,
   listOnderhoudOffertes,
+  restoreOnderhoudOfferte,
   updateOnderhoudOfferte,
   updateOnderhoudOfferteRead,
+  type OnderhoudOfferte,
   type OnderhoudOfferteOverview,
 } from '@/lib/api/onderhoud-offertes'
 import { listKlanten, type Klant } from '@/lib/api/klanten'
@@ -136,6 +138,7 @@ export default function AdminOnderhoudOffertesPage() {
   const { setDirty } = useUnsavedChanges()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
+  const [onlyActive, setOnlyActive] = useState(true)
   const debouncedSearch = useDebouncedValue(search)
   const {
     data: remoteRows,
@@ -145,12 +148,16 @@ export default function AdminOnderhoudOffertesPage() {
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: debouncedSearch
-      ? ['onderhoud-offertes', debouncedSearch]
-      : ['onderhoud-offertes'],
+    queryKey: onlyActive
+      ? debouncedSearch
+        ? ['onderhoud-offertes', debouncedSearch]
+        : ['onderhoud-offertes']
+      : ['onderhoud-offertes', 'met-verwijderd', debouncedSearch],
     queryFn: () => {
       if (!token) throw new Error('Je bent niet ingelogd als admin.')
-      return listOnderhoudOffertes(token, debouncedSearch)
+      return listOnderhoudOffertes(token, debouncedSearch, {
+        includeDeleted: !onlyActive,
+      })
     },
     enabled: Boolean(token),
     placeholderData: keepPreviousData,
@@ -173,6 +180,7 @@ export default function AdminOnderhoudOffertesPage() {
   const [editorDirty, setEditorDirty] = useState(false)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [restoredId, setRestoredId] = useState<string | null>(null)
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<OnderhoudOfferteOverview | null>(null)
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
@@ -194,6 +202,13 @@ export default function AdminOnderhoudOffertesPage() {
   })
 
   const closeEditor = () => {
+    if (restoredId) {
+      queryClient.setQueryData<OnderhoudOfferte>(
+        ['onderhoud-offerte', restoredId],
+        (current) => (current ? { ...current, deleted: false } : current),
+      )
+    }
+    setRestoredId(null)
     setDiscardOpen(false)
     setEditorDirty(false)
     setEditorOpen(false)
@@ -241,6 +256,22 @@ export default function AdminOnderhoudOffertesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['onderhoud-offertes'] })
       closeEditor()
+    },
+  })
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: string) => {
+      if (!token) throw new Error('Je bent niet ingelogd als admin.')
+      return restoreOnderhoudOfferte(token, id)
+    },
+    onSuccess: (offerte) => {
+      setRestoredId(offerte.id)
+      setRows((current) =>
+        current.map((row) =>
+          row.id === offerte.id ? { ...row, deleted: false } : row,
+        ),
+      )
+      void queryClient.invalidateQueries({ queryKey: ['onderhoud-offertes'] })
     },
   })
 
@@ -293,6 +324,8 @@ export default function AdminOnderhoudOffertesPage() {
   const openCreate = () => {
     createMutation.reset()
     updateMutation.reset()
+    restoreMutation.reset()
+    setRestoredId(null)
     setDiscardOpen(false)
     setEditorDirty(false)
     setSelectedRowId(null)
@@ -304,6 +337,8 @@ export default function AdminOnderhoudOffertesPage() {
     (item: OnderhoudOfferteOverview) => {
       createMutation.reset()
       updateMutation.reset()
+      restoreMutation.reset()
+      setRestoredId(null)
       setDiscardOpen(false)
       setEditorDirty(false)
       setSelectedRowId(item.id)
@@ -313,7 +348,7 @@ export default function AdminOnderhoudOffertesPage() {
         markReadMutation.mutate(item.id)
       }
     },
-    [createMutation, markReadMutation, updateMutation],
+    [createMutation, markReadMutation, restoreMutation, updateMutation],
   )
 
   const requestCloseEditor = () => {
@@ -335,9 +370,11 @@ export default function AdminOnderhoudOffertesPage() {
       {
         accessorKey: 'read',
         header: 'Status',
-        cell: ({ getValue }) => {
-          const read = getValue<boolean>()
-          return read ? (
+        cell: ({ row }) => {
+          if (row.original.deleted) {
+            return <Badge variant="secondary">Verwijderd</Badge>
+          }
+          return row.original.read ? (
             <Badge variant="secondary">Gelezen</Badge>
           ) : (
             <Badge>Nieuw</Badge>
@@ -454,18 +491,20 @@ export default function AdminOnderhoudOffertesPage() {
             >
               <Pencil className="size-4" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                deleteMutation.reset()
-                setDeleting(row.original)
-              }}
-              aria-label="Verwijderen"
-            >
-              <Trash2 className="size-4 text-destructive" />
-            </Button>
+            {row.original.deleted ? null : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  deleteMutation.reset()
+                  setDeleting(row.original)
+                }}
+                aria-label="Verwijderen"
+              >
+                <Trash2 className="size-4 text-destructive" />
+              </Button>
+            )}
           </div>
         ),
       },
@@ -543,7 +582,7 @@ export default function AdminOnderhoudOffertesPage() {
 
   const unreadCount = debouncedSearch
     ? 0
-    : rows.filter((row) => !row.read).length
+    : rows.filter((row) => !row.read && !row.deleted).length
   const saveError = editing ? updateMutation.error : createMutation.error
   const formError = saveError instanceof Error ? saveError.message : null
   const fullName = deleting?.name?.trim() || 'deze offerte'
@@ -572,6 +611,7 @@ export default function AdminOnderhoudOffertesPage() {
                       'onderhoud-offertes',
                       debouncedSearch,
                       visibleColumns,
+                      onlyActive ? undefined : { includeDeleted: 'true' },
                     ),
                   )
                 }
@@ -590,11 +630,24 @@ export default function AdminOnderhoudOffertesPage() {
             <AdminExportError message={excel.exportError} />
           </div>
         </div>
-        <AdminTableSearch
-          value={search}
-          onChange={setSearch}
-          placeholder="Zoek op naam, e-mail, plaats of type"
-        />
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <AdminTableSearch
+              value={search}
+              onChange={setSearch}
+              placeholder="Zoek op naam, e-mail, plaats of type"
+            />
+          </div>
+          <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(event) => setOnlyActive(event.target.checked)}
+              className="size-4 accent-teal"
+            />
+            Alleen niet-verwijderde
+          </label>
+        </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           <span className="shrink-0 text-sm font-medium">Kolommen:</span>
           <MultiSelect
@@ -641,9 +694,10 @@ export default function AdminOnderhoudOffertesPage() {
             titleColumnIds={['name']}
             selectedRowId={selectedRowId}
             onRowClick={(row) => openEdit(row.original)}
-            getRowClassName={(row) =>
-              row.original.read ? undefined : 'bg-teal/5 font-medium'
-            }
+            getRowClassName={(row) => {
+              if (row.original.deleted) return 'text-ink/50'
+              return row.original.read ? undefined : 'bg-teal/5 font-medium'
+            }}
           />
         )}
       </div>
@@ -676,6 +730,17 @@ export default function AdminOnderhoudOffertesPage() {
               editing ? updateMutation.isPending : createMutation.isPending
             }
             error={formError}
+            deleted={Boolean(editing?.deleted) && restoredId !== editing?.id}
+            restoring={restoreMutation.isPending}
+            restoreError={
+              restoreMutation.error instanceof Error
+                ? restoreMutation.error.message
+                : null
+            }
+            onRestore={() => {
+              if (!editing) return
+              restoreMutation.mutate(editing.id)
+            }}
             onSubmit={(values) => {
               if (editing) {
                 updateMutation.mutate({ id: editing.id, values })
@@ -738,7 +803,8 @@ export default function AdminOnderhoudOffertesPage() {
             <p className="mt-2 text-sm text-ink/70">
               Weet je zeker dat je de aanvraag van{' '}
               <span className="font-semibold text-ink">{fullName}</span> wilt
-              verwijderen? De foto&apos;s verdwijnen mee.
+              verwijderen? De offerte blijft bewaard en verdwijnt uit dit
+              overzicht zolang &apos;Alleen niet-verwijderde&apos; aan staat.
             </p>
           </div>
           {deleteMutation.error instanceof Error ? (

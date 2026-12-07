@@ -39,6 +39,10 @@ type OnderhoudOfferteFormProps = {
   types: OnderhoudType[]
   submitting?: boolean
   error?: string | null
+  deleted?: boolean
+  restoring?: boolean
+  restoreError?: string | null
+  onRestore?: () => void
   onSubmit: (data: OnderhoudOfferteFormValues) => void
   onDirtyChange?: (dirty: boolean) => void
   onCancel: () => void
@@ -344,6 +348,10 @@ export default function OnderhoudOfferteForm({
   types,
   submitting = false,
   error,
+  deleted = false,
+  restoring = false,
+  restoreError,
+  onRestore,
   onSubmit,
   onDirtyChange,
   onCancel,
@@ -562,11 +570,26 @@ export default function OnderhoudOfferteForm({
         <p className="text-xs font-medium tracking-[0.2em] text-[#74b8f8] uppercase">
           {initial ? 'Offerte bewerken' : 'Nieuwe offerte'}
         </p>
-        <p className="mt-2 text-sm text-ink/70">
-          {initial
-            ? "Kies de klant en pas de onderhoudtypes en foto's aan."
-            : 'Kies een bestaande klant of voeg een nieuwe klant toe.'}
-        </p>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="text-sm text-ink/70">
+            {initial
+              ? "Kies de klant en pas de onderhoudtypes en foto's aan."
+              : 'Kies een bestaande klant of voeg een nieuwe klant toe.'}
+          </p>
+          {initial && deleted ? (
+            <button
+              type="button"
+              onClick={onRestore}
+              disabled={restoring || submitting}
+              className="shrink-0 rounded-lg border border-mist bg-white px-2.5 py-1 text-xs font-semibold text-ink hover:bg-foam disabled:opacity-60"
+            >
+              {restoring ? 'Herstellen…' : 'Herstellen'}
+            </button>
+          ) : null}
+        </div>
+        {restoreError ? (
+          <p className="mt-2 text-sm text-destructive">{restoreError}</p>
+        ) : null}
       </div>
 
       {isCreate ? (
