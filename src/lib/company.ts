@@ -9,10 +9,10 @@ export const COMPANY = {
   phoneHref: 'tel:+31644454681',
   addressLines: ['Nederland'],
   kvk: '42174382',
-  vat: 'NL42174382B01',
+  vat: 'NL005559559B37',
   socials: [
     {
-      id: 'instagram',
+      id: 'instagram',  
       label: 'Instagram',
       href: 'https://www.instagram.com/aircoenwarmte',
     },
